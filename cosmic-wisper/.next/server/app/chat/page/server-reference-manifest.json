@@ -1,0 +1,20 @@
+{
+  "node": {
+    "40944625842d8e233d111c883d866451214ebab9c1": {
+      "workers": {
+        "app/chat/page": {
+          "moduleId": "[project]/.next-internal/server/app/chat/page/actions.js { ACTIONS_MODULE0 => \"[project]/src/ai/flows/ai-psychic-consultation-flow.ts [app-rsc] (ecmascript)\" } [app-rsc] (server actions loader, ecmascript)",
+          "async": false,
+          "exportedName": "aiPsychicConsultation",
+          "filename": "src/ai/flows/ai-psychic-consultation-flow.ts"
+        }
+      },
+      "layer": {
+        "app/chat/page": "action-browser"
+      },
+      "exportedName": "aiPsychicConsultation",
+      "filename": "src/ai/flows/ai-psychic-consultation-flow.ts"
+    }
+  },
+  "edge": {}
+}

@@ -16,6 +16,7 @@ const AiPsychicConsultationInputSchema = z.object({
   birthTime: z.string().describe("The user's birth time (e.g., HH:MM)."),
   birthPlace: z.string().describe("The user's birth place."),
   message: z.string().describe("The user's message to the psychic."),
+  isFollowUp: z.boolean().optional().describe("Whether this is a follow-up/nudge for a second thought."),
 });
 export type AiPsychicConsultationInput = z.infer<
   typeof AiPsychicConsultationInputSchema
@@ -82,6 +83,9 @@ Start follow-up messages with phrases like:
 * “There’s another part of this I don’t want to skip.”
 * “And honestly…”`,
   prompt: `
+{{#if isFollowUp}}
+The user is still in the chat, listening in the silence. You just realized something else you wanted to add to your previous thoughts. Please share one more small, gentle insight.
+{{else}}
 User's Astrological Profile:
 Name: {{{name}}}
 Birthday: {{{birthday}}}
@@ -90,7 +94,8 @@ Birth Place: {{{birthPlace}}}
 
 User's Message: {{{message}}}
 
-Based on this information and your expertise as a grounded spiritual guide, please provide a brief, reassuring, and insightful response.`, 
+Based on this information and your expertise as a grounded spiritual guide, please provide a brief, reassuring, and insightful response.
+{{/if}}`, 
 });
 
 const aiPsychicConsultationFlow = ai.defineFlow(

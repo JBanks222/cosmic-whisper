@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useEffect, useRef } from 'react';
@@ -17,7 +16,9 @@ export default function ChatPage() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState('');
   const [isTyping, setIsTyping] = useState(false);
+  const [hasTriggeredFollowUp, setHasTriggeredFollowUp] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const idleTimerRef = useRef<NodeJS.Timeout | null>(null);
 
   // Load profile and initial state
   useEffect(() => {
@@ -32,7 +33,6 @@ export default function ChatPage() {
     if (savedHistory) {
       setMessages(JSON.parse(savedHistory));
     } else {
-      // Initial greeting
       const greeting: ChatMessage = {
         id: 'initial',
         role: 'psychic',
@@ -55,13 +55,64 @@ export default function ChatPage() {
     }
   }, [messages]);
 
+  // Idle Follow-up Logic
+  useEffect(() => {
+    const lastMessage = messages[messages.length - 1];
+    
+    // Clear existing timer
+    if (idleTimerRef.current) clearTimeout(idleTimerRef.current);
+
+    // If last message was from psychic and we haven't sent a follow-up for this turn yet
+    if (lastMessage?.role === 'psychic' && !isTyping && !hasTriggeredFollowUp) {
+      idleTimerRef.current = setTimeout(() => {
+        triggerFollowUp();
+      }, 20000); // 20 seconds of silence
+    }
+
+    return () => {
+      if (idleTimerRef.current) clearTimeout(idleTimerRef.current);
+    };
+  }, [messages, isTyping, hasTriggeredFollowUp]);
+
+  const triggerFollowUp = async (userExplicitRequest?: string) => {
+    if (isTyping || !profile) return;
+
+    setIsTyping(true);
+    setHasTriggeredFollowUp(true);
+
+    try {
+      const result = await aiPsychicConsultation({
+        ...profile,
+        message: userExplicitRequest || "...",
+        isFollowUp: true,
+      });
+
+      const psychicMessage: ChatMessage = {
+        id: (Date.now() + 1).toString(),
+        role: 'psychic',
+        text: result.response,
+        timestamp: Date.now(),
+      };
+
+      setMessages(prev => [...prev, psychicMessage]);
+    } catch (error) {
+      console.error("Follow-up error", error);
+    } finally {
+      setIsTyping(false);
+    }
+  };
+
   const handleSend = async () => {
-    if (!input.trim() || !profile || isTyping) return;
+    const trimmedInput = input.trim();
+    if (!trimmedInput || !profile || isTyping) return;
+
+    // Reset follow-up state for new conversation turn
+    setHasTriggeredFollowUp(false);
 
     const userMessage: ChatMessage = {
       id: Date.now().toString(),
       role: 'user',
-      text: input,
+      text: trimmedInput,
       timestamp: Date.now(),
     };
 
@@ -69,10 +120,14 @@ export default function ChatPage() {
     setInput('');
     setIsTyping(true);
 
+    // Check if user is asking to "say more" or "go on"
+    const isContinueRequest = /^(go on|say more|continue|tell me more)/i.test(trimmedInput);
+
     try {
       const result = await aiPsychicConsultation({
         ...profile,
-        message: input,
+        message: trimmedInput,
+        isFollowUp: isContinueRequest
       });
 
       const psychicMessage: ChatMessage = {
@@ -154,7 +209,9 @@ export default function ChatPage() {
                   <div className="w-1.5 h-1.5 rounded-full bg-primary/60 animate-bounce [animation-delay:-0.3s]"></div>
                   <div className="w-1.5 h-1.5 rounded-full bg-primary/60 animate-bounce [animation-delay:-0.15s]"></div>
                   <div className="w-1.5 h-1.5 rounded-full bg-primary/60 animate-bounce"></div>
-                  <span className="text-[10px] text-muted-foreground ml-2 font-medium uppercase tracking-widest">Consulting the Stars</span>
+                  <span className="text-[10px] text-muted-foreground ml-2 font-medium uppercase tracking-widest">
+                    {hasTriggeredFollowUp ? "Thinking deeper..." : "Consulting the Stars"}
+                  </span>
                 </div>
               </div>
             </div>
@@ -164,7 +221,6 @@ export default function ChatPage() {
         </div>
       </main>
 
-      {/* Input Area */}
       <div className="bg-card/50 border-t border-border/40 backdrop-blur-sm p-4 md:pb-8">
         <div className="max-w-3xl mx-auto flex gap-2 items-end">
           <div className="relative flex-1">

@@ -1,0 +1,23 @@
+
+{
+  "placeholderImages": [
+    {
+      "id": "hero-cosmic",
+      "description": "Mystical night sky with stars and nebulae",
+      "imageUrl": "https://picsum.photos/seed/cosmic1/1200/800",
+      "imageHint": "cosmic galaxy"
+    },
+    {
+      "id": "zodiac-bg",
+      "description": "Subtle zodiac constellations pattern",
+      "imageUrl": "https://picsum.photos/seed/zodiac/800/600",
+      "imageHint": "constellation stars"
+    },
+    {
+      "id": "psychic-avatar",
+      "description": "Mysterious psychic silhouette with mystical glowing elements",
+      "imageUrl": "https://picsum.photos/seed/psychic/200/200",
+      "imageHint": "mystical psychic"
+    }
+  ]
+}
